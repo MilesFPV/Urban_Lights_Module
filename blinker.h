@@ -5,21 +5,21 @@
 #include <stdbool.h>
 
 // pin assignments for the outputs
-
-
-#define REAR_LEFT_LIGHT_PIN         10
-#define REAR_RIGHT_LIGHT_PIN        9
-#define FRONT_LEFT_LIGHT_PIN        8
-#define FRONT_RIGHT_LIGHT_PIN       7
+// --- OUTPUTS ---
 #define HEADLIGHT_PIN               6
+#define FRONT_RIGHT_LIGHT_PIN       7
+#define FRONT_LEFT_LIGHT_PIN        8
+#define REAR_RIGHT_LIGHT_PIN        9
+#define REAR_LEFT_LIGHT_PIN         10
 
 #define NUM_LIGHTS          5 // number of lights
 
-// switch inputs (double-throw switch gives separate LEFT/RIGHT signals)
+// --- INPUTS --- switch inputs (double-throw switch gives separate LEFT/RIGHT signals)
 #define SWITCH_LEFT_PIN        A0
 #define SWITCH_RIGHT_PIN       A1
 #define SWITCH_HAZARD_PIN      A2
 #define SWITCH_HEADLIGHT_PIN   A3
+#define SWITCH_BRAKE_PIN       A4
 
 #define DONT_BLINK_MS 0
 #define BLINKER_PERIOD_MS 500
@@ -51,7 +51,7 @@ typedef enum {
     LIGHT_CMD_LEFT,
     LIGHT_CMD_RIGHT,
     LIGHT_CMD_HAZARD,
-    LIGHT_CMD_BREAK,
+    LIGHT_CMD_BRAKE,
 } LightCommand_t;
 
 // description of each light channel
@@ -79,4 +79,3 @@ void updateLightControl(Light_t lights[]);
 void lights_boot_swag(Light_t lights[]);
 
 extern bool startupMode;
-

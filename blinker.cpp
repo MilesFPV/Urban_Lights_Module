@@ -1,4 +1,5 @@
 #include "blinker.h"
+#define PULL_UP true
 
 Light_t lights[NUM_LIGHTS];
 
@@ -61,32 +62,40 @@ void updateLight(Light_t lights[], uint32_t nowMs)
 
 void switches_init(void) {
     // Add pullup resistors to switches
-    pinMode(SWITCH_LEFT_PIN, INPUT_PULLUP);
-    pinMode(SWITCH_RIGHT_PIN, INPUT_PULLUP);
-    pinMode(SWITCH_HAZARD_PIN, INPUT_PULLUP);
-    pinMode(SWITCH_HEADLIGHT_PIN, INPUT_PULLUP);
+    if(PULL_UP){
+        pinMode(SWITCH_LEFT_PIN, INPUT_PULLUP);
+        pinMode(SWITCH_RIGHT_PIN, INPUT_PULLUP);
+        pinMode(SWITCH_HAZARD_PIN, INPUT_PULLUP);
+        pinMode(SWITCH_HEADLIGHT_PIN, INPUT_PULLUP);
+        pinMode(SWITCH_BRAKE_PIN, INPUT_PULLUP);
+    }
 }
 
 static void readSwitches(LightCommand_t &cmd, bool &headlight)
-{
+    {
     //using READ == LOW, checks if the switches are low, and then that makes them TRUE, and fires the command.
     bool left  = digitalRead(SWITCH_LEFT_PIN) == LOW;
     bool right = digitalRead(SWITCH_RIGHT_PIN) == LOW;
     bool hazard = digitalRead(SWITCH_HAZARD_PIN) == LOW;
-    headlight = digitalRead(SWITCH_HEADLIGHT_PIN) == LOW; 
+    bool brake = digitalRead(SWITCH_BRAKE_PIN) == LOW;
+    headlight = digitalRead(SWITCH_HEADLIGHT_PIN) == LOW;
 
     // choose a numeric selector using nested ternaries; this avoids manual
     // bit operations and keeps the switch readable.
-    switch (hazard ? 3 : left ? 1 : right ? 2 : 0) {
+    switch (brake ? 4 : hazard ? 3 : right ? 2 : left ? 1 : 0) {
+    case 4:
+        cmd = LIGHT_CMD_BRAKE;
+        break;
     case 3:
         cmd = LIGHT_CMD_HAZARD;
-        break;
-    case 1:
-        cmd = LIGHT_CMD_LEFT;
         break;
     case 2:
         cmd = LIGHT_CMD_RIGHT;
         break;
+    case 1:
+        cmd = LIGHT_CMD_LEFT;
+        break;
+    case 0:
     default:
         cmd = LIGHT_CMD_NONE;
         break;
@@ -124,7 +133,7 @@ void updateLightControl(Light_t lights[])
         lights[FRONT_RIGHT_BLINKER].state = LIGHT_BLINK;
         lights[REAR_RIGHT_BLINKER].state  = LIGHT_BLINK;
         break;
-    case LIGHT_CMD_BREAK:
+    case LIGHT_CMD_BRAKE:
         lights[FRONT_LEFT_BLINKER].state  = LIGHT_OFF;
         lights[REAR_LEFT_BLINKER].state   = LIGHT_ON;
         lights[FRONT_RIGHT_BLINKER].state = LIGHT_OFF;

@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "blinker.h"
+
 // #include "rpm.h"
 // #include <WString.h>
 // Include your setup BEFORE TFT_eSPI.h
@@ -48,10 +49,11 @@ void loop() {
         userSwitchFlag = true;
     }
 
+    
     if (currentTime - lastLightsTime >= 50) { // 50ms
         lastLightsTime = currentTime;
         lightUpdateFlag = true;
-
+        
         // Call boot swag animation every 200ms (4 × 50ms = 200ms)
         static uint8_t swagCounter = 0;
         swagCounter++;
@@ -59,6 +61,7 @@ void loop() {
             swagCounter = 0;
             lights_boot_swag(lights);
         }
+        
     }
 
     if (userSwitchFlag) {
@@ -76,17 +79,3 @@ void loop() {
     }
 
 }
-
-/*
-Changes:
-
-implement TFT_eSPI library for display handling
-REMOVE Delay, use ISR_Timer 
-
-Add lights state machine integration
-
-Make the button start the timer 
-
-// cycle thru light modes for debugging
-
-*/
